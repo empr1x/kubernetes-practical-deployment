@@ -45,6 +45,5 @@ build-image: ## Build + import localhost/biasharaos:$(IMAGE_VERSION) on the work
 bootstrap: ## Fresh-install kernel/sysctl prereqs on this host (NOT for a live cluster)
 	./scripts/bootstrap.sh
 
-diagrams: ## Re-render docs/diagrams/*.dot to SVG + PNG (needs graphviz)
-	dot -Tsvg docs/diagrams/network-topology.dot -o docs/diagrams/network-topology.svg
-	dot -Tpng -Gdpi=130 docs/diagrams/network-topology.dot -o docs/diagrams/network-topology.png
+diagrams: ## Re-render docs/diagrams/network-topology.png (needs graphviz + pip install -r docs/diagrams/requirements.txt)
+	python3 docs/diagrams/network_topology.py
