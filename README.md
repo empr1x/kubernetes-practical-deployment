@@ -19,25 +19,9 @@ manufacturing ERP MVP) described in [`docs/Biashara_OS_Full_Journey_Cleaned.pdf`
 | object storage    | `s3bucket` (LXC) | 192.168.30.147 / VLAN 30 | MinIO S3 API :9000 · console :9001 · private bucket `biasharaos-uploads` |
 | Pod network       | Calico           | 10.244.0.0/16          | IPIP encapsulation + egress NAT                    |
 
-```
-                        ┌──────────────────────────┐
-                        │ browser / workstation    │
-                        │ http://biasharaos.home   │
-                        └────────────┬─────────────┘
-                                     │  (Host header)
-                        ┌────────────▼─────────────┐
-                        │ Traefik Ingress (kubes)  │
-                        └────────────┬─────────────┘
-                                     │ ClusterIP :80 → :3000
-                        ┌────────────▼─────────────┐
-                        │ biasharaos Pod (deploy)  │─── /app/data (SQLite PV)
-                        └────────────┬─────────────┘
-                                     │ S3 PutObject
-                        ┌────────────▼─────────────┐
-                        │ MinIO :9000 (s3bucket)   │
-                        │ bucket: biasharaos-uploads│
-                        └──────────────────────────┘
-```
+![Network topology: browser → Traefik on kubes (VLAN 30) → Service → Pod on deploy (VLAN 50) → SQLite PV and MinIO on s3bucket (VLAN 30)](docs/diagrams/network-topology.svg)
+
+<sub>Source: [`docs/diagrams/network-topology.dot`](docs/diagrams/network-topology.dot) · regenerate with `make diagrams`.</sub>
 
 ---
 
@@ -48,7 +32,8 @@ manufacturing ERP MVP) described in [`docs/Biashara_OS_Full_Journey_Cleaned.pdf`
 ├── app/
 │   └── Dockerfile                       Node 24-slim + @aws-sdk/client-s3 (matches PDF §12)
 ├── docs/
-│   └── deployment-journey.pdf           The 17-page build/debug chronicle
+│   ├── deployment-journey.pdf           The 17-page build/debug chronicle
+│   └── diagrams/                        network-topology.dot → .svg/.png (make diagrams)
 ├── k8s/
 │   ├── namespace.yaml                   biasharaos
 │   ├── persistentvolume.yaml            Local hostPath PV pinned to `deploy`

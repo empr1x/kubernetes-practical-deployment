@@ -4,7 +4,7 @@ KUBECTL        ?= kubectl
 
 .DEFAULT_GOAL  := help
 
-.PHONY: help apply secrets delete rollout logs status smoke build-image bootstrap
+.PHONY: diagrams help apply secrets delete rollout logs status smoke build-image bootstrap
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -44,3 +44,7 @@ build-image: ## Build + import localhost/biasharaos:$(IMAGE_VERSION) on the work
 
 bootstrap: ## Fresh-install kernel/sysctl prereqs on this host (NOT for a live cluster)
 	./scripts/bootstrap.sh
+
+diagrams: ## Re-render docs/diagrams/*.dot to SVG + PNG (needs graphviz)
+	dot -Tsvg docs/diagrams/network-topology.dot -o docs/diagrams/network-topology.svg
+	dot -Tpng -Gdpi=130 docs/diagrams/network-topology.dot -o docs/diagrams/network-topology.png

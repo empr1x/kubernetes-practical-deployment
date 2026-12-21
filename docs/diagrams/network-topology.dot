@@ -1,0 +1,31 @@
+digraph topology {
+  graph [rankdir=TB, bgcolor="white", fontname="Helvetica", fontsize=20, labelloc=t,
+         label="Biashara OS: homelab Kubernetes network topology", pad=0.4,
+         nodesep=0.6, ranksep=0.85, compound=true, splines=true];
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=12, margin="0.2,0.12"];
+  edge  [fontname="Helvetica", fontsize=11, color="#455a64", penwidth=1.6];
+
+  client [label="Browser / workstation\nhttp://biasharaos.home", fillcolor="#eceff1", color="#607d8b"];
+
+  subgraph cluster_v30 {
+    label="VLAN 30   192.168.30.0/24"; style="rounded,filled"; fillcolor="#e3f2fd"; color="#1976d2"; fontsize=14; fontcolor="#0d47a1";
+    cp [label="kubes  (control plane)\n192.168.30.134\nkubeadm API server\nTraefik Ingress controller", fillcolor="#bbdefb", color="#1976d2"];
+    minio [label="s3bucket  (LXC)\n192.168.30.147\nMinIO S3 :9000 / console :9001\nbucket: biasharaos-uploads", fillcolor="#c8e6c9", color="#388e3c"];
+  }
+
+  subgraph cluster_v50 {
+    label="VLAN 50   192.168.50.0/24"; style="rounded,filled"; fillcolor="#fff3e0"; color="#f57c00"; fontsize=14; fontcolor="#e65100";
+    subgraph cluster_worker {
+      label="deploy  (worker)  192.168.50.172\ncontainerd + Calico"; style="rounded,filled"; fillcolor="#ffe0b2"; color="#ef6c00"; fontsize=12; fontcolor="#bf360c";
+      svc [label="Service biasharaos\nClusterIP :80 → :3000", fillcolor="#ffffff", color="#ef6c00"];
+      pod [label="Pod biasharaos\nlocalhost/biasharaos:0.2.0\n:3000   (Pod net 10.244.0.0/16)", fillcolor="#ffffff", color="#ef6c00"];
+      pv  [label="PV  hostPath\n/var/lib/biasharaos/sqlite\nmounted at /app/data", shape=cylinder, style="filled", fillcolor="#fff9c4", color="#f9a825"];
+    }
+  }
+
+  client -> cp  [label="  HTTP :80\n  Host: biasharaos.home"];
+  cp -> svc     [label="  Ingress rule\n  (Traefik, entrypoint web)\n  routed via Calico IPIP"];
+  svc -> pod    [label="  endpoint"];
+  pod -> pv     [label="  SQLite read/write", style=dashed];
+  pod -> minio  [label="  S3 PutObject :9000\n  (egress NAT)", color="#388e3c", fontcolor="#2e7d32"];
+}
