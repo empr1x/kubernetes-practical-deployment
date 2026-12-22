@@ -51,7 +51,7 @@ manufacturing ERP MVP) described in [`docs/Biashara_OS_Full_Journey_Cleaned.pdf`
 ├── Makefile                             make apply · secrets · rollout · logs · smoke
 ├── .env.example                         Shape of the local .env (git-ignored)
 ├── .gitignore
-├── LICENSE                              MIT
+├── LICENSE                              MIT + NO CLAUDE (MITNC-1.0)
 └── README.md                            you are here
 ```
 
@@ -271,4 +271,4 @@ don't have to re-learn them:
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT + NO CLAUDE (`MITNC-1.0`) — see [LICENSE](LICENSE).
